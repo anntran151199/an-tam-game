@@ -13,11 +13,10 @@ button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 input,textarea{font:inherit;font-size:20px;width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
 .num{display:inline-grid;place-items:center;width:2.4em;height:2.4em;border:1px solid currentColor;border-radius:50%;font-family:Jura,sans-serif;font-weight:300}
-.mask{display:flex;flex-wrap:wrap;gap:.2em .75em;justify-content:center;font-size:var(--ms,40px);line-height:1.1}
-.mask .w{display:flex;gap:.12em}
-.mask .c{display:inline-grid;place-items:end center;width:.78em;height:1.25em;border-bottom:1.5px solid currentColor;padding-bottom:.08em}
-.mask .c.k{border-bottom-color:transparent}
-.mask .c.k{opacity:1}
+.mask{display:flex;flex-wrap:wrap;gap:.15em .7em;justify-content:center;align-items:baseline;font-size:var(--ms,40px);line-height:1.15}
+.mask .w{display:inline-flex;align-items:baseline;white-space:nowrap}
+.mask .b{display:inline-block;width:.95em;height:.1em;border-bottom:2px solid currentColor;margin:0 .07em;opacity:.85}
+.mask .b.one{width:.62em;margin:0 .09em}
 .lyr{white-space:normal}
 .lyr p{margin:0 0 1.1em;break-inside:avoid}
 .lyr p.ch{font-style:italic;opacity:.92}
@@ -31,6 +30,3 @@ input,textarea{font:inherit;font-size:20px;width:100%;padding:12px 14px;border-r
 .status.on b{background:#9fc28a}.status.off b{background:#c97a5a}
 @media (prefers-reduced-motion:no-preference){.fade{animation:fade .5s ease both}@keyframes fade{from{opacity:0;transform:translateY(6px)}}}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.mask,.mask .w{align-items:flex-end}
-.mask .c{place-items:end center}
-.mask .c.k{border-bottom-color:transparent}

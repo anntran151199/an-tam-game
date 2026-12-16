@@ -74,11 +74,15 @@ const AT = (() => {
   }
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // nhiều từ: mỗi cụm chữ bị che là một gạch (không lộ số chữ cái); một từ: mỗi chữ cái một gạch
   function maskHTML(mask) {
-    return String(mask || '').split(/\s+/).filter(Boolean).map(w =>
-      '<span class="w">' + [...w].map(ch => ch === '_' ? '<span class="c"></span>' : '<span class="c k">' + esc(ch) + '</span>').join('') + '</span>'
-    ).join('');
+    const words = String(mask || '').split(/\s+/).filter(Boolean), one = words.length === 1;
+    return words.map(w => {
+      const parts = one ? [...w] : (w.match(/_+|[^_]+/g) || []);
+      return '<span class="w">' + parts.map(x => x[0] === '_' ? '<span class="b' + (one ? ' one' : '') + '"></span>' : '<span class="k">' + esc(x) + '</span>').join('') + '</span>';
+    }).join('');
   }
+  function maskHint(mask) { const n = String(mask || '').split(/\s+/).filter(Boolean).length; return n === 1 ? 'tên bài chỉ có 1 từ, ' + [...mask.trim()].length + ' chữ cái' : 'tên bài có ' + n + ' từ'; }
   function lyricsHTML(txt) {
     if (!txt) return '<p><em>bài này chưa có lời, nghe An hát nha</em></p>';
     return txt.split(/\n\s*\n/).map(st => {
@@ -89,5 +93,5 @@ const AT = (() => {
   const CHAMBERS = [null, 'ngăn 1 · tâm tư', 'ngăn 2 · tâm tình', 'ngăn 3 · tâm sự', 'ngăn 4 · tâm an'];
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
-  return { BROKERS, brokerUrl, room, seal, unseal, unlockSongs, connect, norm, isRight, esc, maskHTML, lyricsHTML, CHAMBERS, rand, store, b64, unb64 };
+  return { BROKERS, brokerUrl, room, seal, unseal, unlockSongs, connect, norm, isRight, esc, maskHTML, maskHint, lyricsHTML, CHAMBERS, rand, store, b64, unb64 };
 })();

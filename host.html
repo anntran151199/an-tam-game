@@ -10,7 +10,7 @@
 <style>
 :root{--bg:var(--moss);--ink:var(--ivory);--field:rgba(0,0,0,.18)}
 body{background:var(--moss);color:var(--ivory);overflow:hidden}
-#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:22px 34px 16px}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);padding:22px 34px 16px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px}
 header .status{position:static}
 main{display:grid;place-items:center;overflow:hidden;min-height:0}
@@ -27,7 +27,8 @@ body.noctl .ctl{visibility:hidden}
 .chips span{border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:clamp(16px,1.5vw,22px)}
 .chips span.x{opacity:.35;text-decoration:line-through}
 .lobby{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:56px;align-items:center;width:100%;max-width:1300px}
-.qr{background:var(--ivory);padding:18px;border-radius:14px;width:min(40vh,420px);aspect-ratio:1}
+.cover{height:min(64vh,620px);aspect-ratio:1;object-fit:cover;border-radius:4px;display:block;max-width:45vw}
+.qr{background:var(--ivory);padding:12px;border-radius:12px;width:min(26vh,240px);aspect-ratio:1;flex:none}
 .qr svg{width:100%;height:100%;display:block}
 .lobby .txt{display:grid;gap:18px;justify-items:start;text-align:left}
 .url{font-family:Jura,sans-serif;font-size:clamp(14px,1.3vw,18px);opacity:.75;word-break:break-all}
@@ -209,12 +210,12 @@ function renderPub(p, host) {
   switch (p.ph) {
     case 'lobby': {
       const names = Object.keys(p.names || {}).map(pid => '<span>' + E(NM(pid)) + '</span>').join('');
-      html = '<div class="lobby fade"><div class="qr">' + qrSVG(playerUrl()) + '</div><div class="txt"><p class="lbl">đoán tên bài · anbum đầu tay</p><h1 class="big">quét mã,<br>nhập tên mình nha</h1><p class="url">' + E(playerUrl()) + '</p><div class="chips" style="justify-content:flex-start">' + (names || '<span class="soft" style="border:0">chưa có ai vào…</span>') + '</div></div></div>';
+      html = '<div class="lobby fade"><img class="cover" src="cover.jpg" alt="bìa anbum an tâm"><div class="txt"><p class="lbl">đoán tên bài</p><h1 class="big" style="font-size:clamp(36px,4.6vw,72px)">quét mã,<br>nhập tên mình nha</h1><div class="row" style="align-items:flex-start;gap:24px;flex-wrap:nowrap"><div class="qr">' + qrSVG(playerUrl()) + '</div><div class="chips" style="justify-content:flex-start">' + (names || '<span class="soft" style="border:0">chưa có ai vào…</span>') + '</div></div><p class="url">' + E(playerUrl()) + '</p></div></div>';
       B('bt-next', 'bắt đầu bài ' + p.first + ' →', true); B('bt-set', 'cài đặt'); B('bt-view', 'link dự phòng'); break;
     }
     case 'song': {
-      html = '<div class="sc fade"><span class="num" style="font-size:22px">' + String(p.n).padStart(2, '0') + '</span><p class="lbl">' + E(AT.CHAMBERS[p.ch]) + '</p><div class="mask" style="--ms:clamp(34px,5.6vw,84px)">' + AT.maskHTML(p.mask) + '</div><p class="mid soft">' + p.got.length + ' / ' + p.np + ' người đã đoán</p></div>';
-      B('bt-back', '←'); B('bt-next', 'khoá và hiện đáp án', true); B('bt-skip', 'bỏ qua bài này'); break;
+      html = '<div class="sc fade"><span class="num" style="font-size:22px">' + String(p.n).padStart(2, '0') + '</span><p class="lbl">' + E(AT.CHAMBERS[p.ch]) + '</p><div class="mask" style="--ms:clamp(34px,5vw,80px)">' + AT.maskHTML(p.mask) + '</div><p class="lbl">' + E(AT.maskHint(p.mask)) + '</p><p class="mid soft">' + p.got.length + ' / ' + p.np + ' người đã đoán</p></div>';
+      B('bt-back', '←'); B('bt-next', 'khoá và công bố tên bài', true); B('bt-skip', 'bỏ qua bài này'); break;
     }
     case 'reveal': {
       html = '<div class="sc fade"><span class="num" style="font-size:20px">' + String(p.n).padStart(2, '0') + '</span><h1 class="big">' + E(p.title) + '</h1><p class="mid soft">' + (p.right.length ? p.right.length + ' người đoán đúng' : 'chưa ai đoán ra') + '</p><div class="chips">' + p.right.map(pid => '<span>' + E(NM(pid)) + '</span>').join('') + '</div><div class="lyrwrap lyr" id="lyr">' + AT.lyricsHTML(p.lyrics) + '</div></div>';
@@ -231,10 +232,10 @@ function renderPub(p, host) {
     case 'voteres': {
       const v = p.vres, show = i => (3 - i) <= p.vstep;
       html = '<div class="sc fade"><p class="lbl">ba bài được thương nhất</p><div class="board">' + [0, 1, 2].map(i => v[i] ? '<div style="' + (show(i) ? '' : 'visibility:hidden') + '"><b>' + (i + 1) + '</b><span>' + E(v[i].title) + '</span><b>' + v[i].p + ' điểm</b></div>' : '').join('') + '</div>' + (v.length ? '' : '<p class="mid soft">chưa có ai bình chọn</p>') + '</div>';
-      B('bt-back', '←'); B('bt-next', p.vstep < 3 ? 'hiện tiếp' : 'tới một dòng gửi An →', true); break;
+      B('bt-back', '←'); B('bt-next', p.vstep < 3 ? 'hiện tiếp' : 'tới mấy dòng gửi An →', true); break;
     }
     case 'msg': {
-      html = '<div class="sc fade"><p class="lbl">sau khi nghe hết</p><h1 class="big">một dòng gửi An</h1><p class="mid soft">viết trên điện thoại nha, chỉ mình An đọc · ' + p.nmsg + ' dòng đã gửi</p></div>';
+      html = '<div class="sc fade"><p class="lbl">sau khi nghe hết</p><h1 class="big">mấy dòng gửi An</h1><p class="mid soft">viết trên điện thoại nha, An đọc một mình thôi, hông chiếu lên đâu · ' + p.nmsg + ' người đã gửi</p></div>';
       B('bt-back', '←'); B('bt-mail', 'đọc hộp thư'); B('bt-next', 'tới podium →', true); break;
     }
     case 'podium': {
@@ -264,8 +265,8 @@ function fixPanel() {
   overlay('<h2>chấm lại bài ' + s.n + ' · ' + E(s.title) + '</h2><small class="hint">bấm vào nút để đổi đúng hoặc sai. máy đã tự chấm gần đúng (bỏ dấu, hoa thường, sai một hai chữ).</small>' + (rows || '<p>chưa có ai</p>'));
 }
 function mailPanel() {
-  const ms = players().filter(pid => (P[pid].msg || '').trim()).map(pid => ({ who: nameOf(pid), msg: P[pid].msg }));
-  overlay('<h2>hộp thư · một dòng gửi An</h2><small class="hint">đang chiếu thì đừng mở nha. lưu lại để đọc sau.</small><div class="row"><button id="mail-dl">tải về (.txt)</button><button id="mail-copy">chép</button></div>' + (ms.map(x => '<div class="msg"><div class="lbl">' + E(x.who) + '</div><div>' + E(x.msg).replace(/\n/g, '<br>') + '</div></div>').join('') || '<p>chưa có dòng nào</p>'));
+  const who = players().filter(pid => (P[pid].msg || '').trim()).map(nameOf);
+  overlay('<h2>hộp thư · mấy dòng gửi An</h2><small class="hint">ở đây chỉ hiện tên người gửi. bấm tải về để đọc nội dung trên máy bạn.</small><div class="row"><button id="mail-dl" class="solid">tải về (.txt)</button></div><p>' + who.length + ' người đã gửi</p><div class="chips" style="justify-content:flex-start">' + (who.map(n => '<span>' + E(n) + '</span>').join('') || '<span class="soft" style="border:0">chưa có ai</span>') + '</div>');
 }
 function mailText() { return players().filter(pid => (P[pid].msg || '').trim()).map(pid => nameOf(pid) + ':\n' + P[pid].msg).join('\n\n---\n\n'); }
 function viewPanel() {
@@ -288,8 +289,7 @@ document.addEventListener('click', e => {
   else if (id === 'ov-close') { $('#over').classList.add('hide'); render(); }
   else if (id === 'mail-dl') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([mailText()], { type: 'text/plain;charset=utf-8' })); a.download = 'mot-dong-gui-an.txt'; a.click(); }
   else if (id === 'view-copy') navigator.clipboard.writeText(viewUrl()).then(() => t.textContent = 'đã chép', () => t.textContent = 'không chép được');
-  else if (id === 'mail-copy') navigator.clipboard.writeText(mailText()).then(() => t.textContent = 'đã chép', () => t.textContent = 'không chép được');
-  else if (id === 'bt-new') { if (t.dataset.sure) { H = fresh(); P = {}; save(); $('#over').classList.add('hide'); connectRoom(); render(); } else { t.dataset.sure = 1; t.textContent = 'bấm lần nữa để xoá thật'; } }
+    else if (id === 'bt-new') { if (t.dataset.sure) { H = fresh(); P = {}; save(); $('#over').classList.add('hide'); connectRoom(); render(); } else { t.dataset.sure = 1; t.textContent = 'bấm lần nữa để xoá thật'; } }
   else if (t.dataset.fix) { const s = cur(), pid = t.dataset.fix; H.over[s.n] = H.over[s.n] || {}; H.over[s.n][pid] = !rightOf(s.n, pid); save(); publish(); fixPanel(); }
   else if (t.dataset.hide) { const pid = t.dataset.hide; if (H.hide[pid]) delete H.hide[pid]; else H.hide[pid] = true; save(); publish(); setupPanel(); }
 });

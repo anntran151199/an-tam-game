@@ -86,10 +86,10 @@ function render(full) {
   if (!S) { app.innerHTML = myLine() + '<h2>chào ' + E(me.name) + '</h2><p class="soft">đang chờ màn hình của An…</p>'; return; }
   let h = myLine();
   switch (S.ph) {
-    case 'lobby': h += '<h1>chào ' + E(me.name) + '</h1><p class="soft">ngồi xuống, pha trà, chờ An bắt đầu nha. mỗi bài sẽ có tên bị che bớt chữ, bạn đoán xem là gì.</p>'; break;
+    case 'lobby': h += '<img src="cover.jpg" alt="bìa anbum an tâm" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;display:block"><h1>chào ' + E(me.name) + '</h1><p class="soft">ngồi xuống, pha trà, chờ An bắt đầu nha. trước mỗi bài, tên bài sẽ bị che bớt chữ, bạn đoán xem là gì rồi An mới công bố và hát.</p>'; break;
     case 'song': {
       const mine = me.ans[S.n] || '', dr = DR['a' + S.n] ?? mine;
-      h += '<div class="card"><div class="row"><span class="num" style="font-size:13px">' + String(S.n).padStart(2, '0') + '</span><span class="lbl">' + E(AT.CHAMBERS[S.ch] || '') + '</span></div><div class="mask">' + AT.maskHTML(S.mask) + '</div></div>' +
+      h += '<div class="card"><div class="row"><span class="num" style="font-size:13px">' + String(S.n).padStart(2, '0') + '</span><span class="lbl">' + E(AT.CHAMBERS[S.ch] || '') + '</span></div><div class="mask">' + AT.maskHTML(S.mask) + '</div><span class="lbl soft">' + E(AT.maskHint(S.mask)) + '</span></div>' +
         '<form id="af" class="card"><label for="ans">bạn đoán tên bài là</label><input id="ans" autocomplete="off" autocapitalize="none" maxlength="120" value="' + E(dr) + '" placeholder="gõ tên bài"><button class="solid">' + (mine ? 'đổi đáp án' : 'gửi') + '</button><small class="soft" id="got">' + gotText() + '</small></form>';
       break;
     }
@@ -106,7 +106,7 @@ function render(full) {
       break;
     }
     case 'voteres': h += '<h2>ba bài được thương nhất</h2><div class="list">' + (S.vres || []).map((x, i) => (3 - i) <= S.vstep ? '<div><b>' + (i + 1) + '</b><span>' + E(x.title) + '</span><b>' + x.p + '</b></div>' : '').join('') + '</div>'; break;
-    case 'msg': h += '<form id="mf" class="card"><h2>một dòng gửi An</h2><p class="soft">sau khi nghe hết, bạn muốn nói gì với An? chỉ mình An đọc thôi, không chiếu lên màn hình.</p><textarea id="msg" maxlength="600" placeholder="viết gì cũng được">' + E(DR.msg ?? me.msg ?? '') + '</textarea><button class="solid">' + (me.msg ? 'gửi lại' : 'gửi An') + '</button>' + (me.msg ? '<small class="soft">An đã nhận được dòng của bạn</small>' : '') + '</form>'; break;
+    case 'msg': h += '<form id="mf" class="card"><h2>mấy dòng gửi An</h2><p>mí bạn iu nghe xong an tâm rồi, có muốn gửi gắm gì cho tui hông? tui lưu lại một mình tui xem thôi, hông chiếu lên đâu. viết cho tui mấy dòng nho. ngại quá thì thoi hăm saoooo</p><textarea id="msg" maxlength="600" placeholder="viết cho An…">' + E(DR.msg ?? me.msg ?? '') + '</textarea><button class="solid">' + (me.msg ? 'gửi lại' : 'gửi An') + '</button>' + (me.msg ? '<small class="soft">An đã nhận được dòng của bạn</small>' : '') + '</form>'; break;
     case 'podium': {
       const sh = r => S.pstep >= 4 - r;
       h += '<h2>ai đoán giỏi nhất</h2><div class="list">' + [1, 2, 3].map(r => { const xs = (S.pod || []).filter(x => x.rank === r); return xs.length && sh(r) ? '<div class="' + (xs.some(x => x.pid === me.pid) ? 'you' : '') + '"><b>' + r + '</b><span>' + E(xs.map(x => x.name).join(', ')) + '</span><b>' + xs[0].pts + '</b></div>' : ''; }).join('') + '</div>';
@@ -114,14 +114,14 @@ function render(full) {
       break;
     }
   }
-  h += '<p class="foot">đoán tên bài · anbum đầu tay</p>';
+  h += '<p class="foot">đoán tên bài · an tâm</p>';
   app.innerHTML = h;
 }
-function gotText() { if (!S || S.ph !== 'song') return ''; const got = (S.got || []).includes(me.pid); return (me.ans[S.n] ? (got ? 'An đã nhận đáp án. sửa được đến khi An khoá bài.' : 'đang gửi…') : 'đoán được cả trong lúc An hát, sửa được đến khi An khoá bài.'); }
+function gotText() { if (!S || S.ph !== 'song') return ''; const got = (S.got || []).includes(me.pid); return (me.ans[S.n] ? (got ? 'An đã nhận đáp án. sửa được đến khi An công bố tên bài.' : 'đang gửi…') : 'sửa được đến khi An công bố tên bài.'); }
 function board(b) { return '<div class="list">' + (b || []).map(x => '<div><b>' + x.rank + '</b><span>' + E(x.name) + '</span><b>' + x.pts + '</b></div>').join('') + '</div>'; }
 const sameVote = () => JSON.stringify(draftVote) === JSON.stringify(me.vote || []);
 function nameForm() {
-  app.innerHTML = '<form id="nf" class="card"><h1>chào bạn</h1><p class="soft">nhập tên để An biết ai đang đoán nha</p><input id="nm" maxlength="30" autocomplete="nickname" placeholder="tên của bạn"><button class="solid">vào chơi</button></form>';
+  app.innerHTML = '<img src="cover.jpg" alt="bìa anbum an tâm" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;display:block"><form id="nf" class="card"><h1>chào bạn</h1><p class="soft">nhập tên để An biết ai đang đoán nha</p><input id="nm" maxlength="30" autocomplete="nickname" placeholder="tên của bạn"><button class="solid">vào chơi</button></form>';
 }
 app.addEventListener('input', e => { if (e.target.id === 'ans' && S) DR['a' + S.n] = e.target.value; if (e.target.id === 'msg') DR.msg = e.target.value; });
 app.addEventListener('submit', e => {
