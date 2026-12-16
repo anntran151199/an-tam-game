@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>an tâm · màn hình An</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2215%22 fill=%22%233D4937%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%229%22 fill=%22none%22 stroke=%22%23ECE9DE%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--bg:var(--moss);--ink:var(--ivory);--field:rgba(0,0,0,.18)}
+body{background:var(--moss);color:var(--ivory);overflow:hidden}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:22px 34px 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+header .status{position:static}
+main{display:grid;place-items:center;overflow:hidden;min-height:0}
+footer{display:grid;gap:12px;justify-items:center}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;opacity:.85}
+.ctl button{padding:8px 18px;min-height:40px;font-size:16px}
+.ctl button.solid{background:var(--ivory);color:var(--moss)}
+body.noctl .ctl{visibility:hidden}
+.sc{width:100%;max-width:1400px;display:grid;justify-items:center;text-align:center;gap:22px}
+.big{font-size:clamp(40px,6.4vw,96px);line-height:1.05;margin:0;font-weight:400}
+.mid{font-size:clamp(22px,2.4vw,34px);margin:0}
+.soft{opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;max-width:1100px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:clamp(16px,1.5vw,22px)}
+.chips span.x{opacity:.35;text-decoration:line-through}
+.lobby{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:56px;align-items:center;width:100%;max-width:1300px}
+.qr{background:var(--ivory);padding:18px;border-radius:14px;width:min(40vh,420px);aspect-ratio:1}
+.qr svg{width:100%;height:100%;display:block}
+.lobby .txt{display:grid;gap:18px;justify-items:start;text-align:left}
+.url{font-family:Jura,sans-serif;font-size:clamp(14px,1.3vw,18px);opacity:.75;word-break:break-all}
+.lyrwrap{width:100%;max-width:1300px;height:40vh;overflow-x:auto;overflow-y:hidden;column-fill:auto;text-align:left;column-width:340px;column-gap:48px;font-size:clamp(17px,1.35vw,21px);line-height:1.4;border-top:1px solid var(--line);padding:18px 48px 0 0;scrollbar-width:thin}
+.board{display:grid;gap:10px;width:min(760px,100%)}
+.board div{display:grid;grid-template-columns:3em 1fr auto;align-items:baseline;border-bottom:1px solid var(--line);padding:8px 4px;font-size:clamp(22px,2.2vw,32px);text-align:left}
+.board b{font-family:Jura,sans-serif;font-weight:300}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:18px;width:min(1000px,100%);height:52vh}
+.pod>div{display:grid;grid-template-rows:auto auto 1fr;justify-items:center;gap:8px;height:100%;align-content:end}
+.pod .bar{width:100%;border:1px solid var(--ivory);border-bottom:0;border-radius:14px 14px 0 0;display:grid;place-items:start center;padding-top:14px;font-family:Jura,sans-serif;font-size:clamp(28px,3vw,48px);font-weight:300;transition:height .9s ease}
+.pod .nm{font-size:clamp(22px,2.6vw,40px);line-height:1.1;min-height:1.2em}
+.pod .pt{opacity:.7;font-size:18px}
+.pod .hid{visibility:hidden}
+.heart{width:min(30vh,260px);opacity:.9}
+.over{position:fixed;inset:0;background:var(--deep);overflow:auto;padding:28px 34px;z-index:5}
+.over h2{font-weight:400;margin:0 0 14px}
+.panel{display:grid;gap:12px;max-width:980px;margin:0 auto}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.songrow{display:grid;grid-template-columns:2.4em minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.songrow input{font-size:16px;padding:6px 10px}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;text-align:left}
+.ans button{padding:4px 14px;min-height:34px}
+.msg{border-bottom:1px solid var(--line);padding:12px 0}
+.msg .lbl{opacity:.7}
+small.hint{font-family:Jura,sans-serif;font-size:13px;opacity:.65}
+.lock{display:grid;gap:14px;width:min(420px,90vw);text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><span class="lbl">anbum no. 1 · an tâm</span><span class="row"><span class="lbl" id="np"></span><span class="status" id="st"><b></b><span>đang nối</span></span></span></header>
+  <main id="main"><div class="sc"><p class="mid soft">đang mở…</p></div></main>
+  <footer><div class="dots" id="dots"></div><div class="ctl" id="ctl"></div></footer>
+</div>
+<div class="over hide" id="over"></div>
+<script src="vendor/mqtt.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="common.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const K = 'antam_host_v1', KP = 'antam_host_players_v1', KS = 'antam_host_songs_v1';
+let SONGS = null;            // dữ liệu bài (đã giải mã)
+let H = AT.store(K) || null; // trạng thái game
+let P = AT.store(KP) || {};  // khách: pid -> {name, ans, vote, msg, anon}
+let client = null, R = null, conn = 'off';
+
+function fresh() {
+  return { secret: AT.rand(16), broker: 0, skip: {}, masks: {}, idx: -1, phase: 'lobby', answers: {}, opened: {}, done: {}, over: {}, vstep: 0, pstep: 0, hide: {} };
+}
+const save = () => { AT.store(K, H); AT.store(KP, P); };
+const list = () => SONGS.filter(s => !H.skip[s.n]);
+const cur = () => list()[H.idx];
+const maskOf = s => H.masks[s.n] || s.mask;
+const nameOf = pid => (P[pid] && P[pid].name) || '…';
+const players = () => Object.keys(P).filter(pid => !H.hide[pid]);
+
+function rightOf(n, pid) {
+  const o = H.over[n] && H.over[n][pid];
+  if (o !== undefined) return o;
+  const a = H.answers[n] && H.answers[n][pid];
+  const s = SONGS.find(x => x.n === n);
+  return !!(a && AT.isRight(a.a, s.title));
+}
+function ranking() {
+  const sc = players().map(pid => {
+    let pts = 0, t = 0;
+    for (const n of Object.keys(H.done)) if (rightOf(+n, pid)) { pts++; t += (H.answers[n][pid] || {}).rt || 0; }
+    return { pid, name: nameOf(pid), pts, t };
+  });
+  sc.sort((a, b) => b.pts - a.pts || a.t - b.t || a.name.localeCompare(b.name));
+  sc.forEach((x, i) => x.rank = i > 0 && sc[i - 1].pts === x.pts && sc[i - 1].t === x.t ? sc[i - 1].rank : i + 1);
+  return sc;
+}
+function voteRes() {
+  const pts = {};
+  for (const pid of players()) (P[pid].vote || []).slice(0, 3).forEach((n, i) => pts[n] = (pts[n] || 0) + 3 - i);
+  return Object.entries(pts).map(([n, p]) => ({ n: +n, title: SONGS.find(s => s.n === +n).title, p })).sort((a, b) => b.p - a.p).slice(0, 3);
+}
+
+/* ---------- kết nối ---------- */
+async function connectRoom() {
+  R = await AT.room(H.secret);
+  if (client) client.end(true);
+  client = AT.connect(AT.brokerUrl(H.broker), s => { conn = s; paintStatus(); if (s === 'on') { client.subscribe(R.topic + '/p/+', { qos: 1 }); publish(); } });
+  client.on('message', async (topic, buf) => {
+    if (!topic.startsWith(R.topic + '/p/')) return;
+    let rec; try { rec = await AT.unseal(R.key, buf); } catch (e) { return; }
+    const pid = topic.slice(R.topic.length + 3);
+    if (!rec || rec.pid !== pid || typeof rec.name !== 'string') return;
+    onPlayer(pid, rec);
+  });
+}
+function onPlayer(pid, rec) {
+  const old = P[pid] || {};
+  P[pid] = { name: rec.name.slice(0, 40), ans: rec.ans || {}, vote: Array.isArray(rec.vote) ? rec.vote.slice(0, 3).map(Number) : old.vote, msg: typeof rec.msg === 'string' ? rec.msg.slice(0, 600) : old.msg };
+  const s = cur();
+  if (H.phase === 'song' && s) {
+    const a = String((rec.ans || {})[s.n] || '').slice(0, 120).trim();
+    H.answers[s.n] = H.answers[s.n] || {};
+    const prev = H.answers[s.n][pid];
+    if (a && (!prev || prev.a !== a)) H.answers[s.n][pid] = { a, rt: Date.now() - (H.opened[s.n] || Date.now()) };
+  }
+  save(); schedule();
+}
+let pubT = null;
+function schedule() { clearTimeout(pubT); pubT = setTimeout(() => { publish(); render(); }, 120); }
+function buildPub() {
+  const s = cur(), rk = ranking(), sc = {}, names = {};
+  rk.forEach(x => sc[x.pid] = [x.pts, x.rank]);
+  players().forEach(pid => names[pid] = nameOf(pid));
+  const L = list();
+  const pub = { v: 1, ph: H.phase, total: L.length, i: H.idx, np: players().length, sc, names, t: Date.now(),
+    dots: L.map(x => H.done[x.n] ? 1 : 0), first: L[0] ? L[0].n : 1, ndone: Object.keys(H.done).length };
+  if (s && (H.phase === 'song' || H.phase === 'reveal')) {
+    Object.assign(pub, { n: s.n, mask: maskOf(s), ch: s.ch, got: Object.keys(H.answers[s.n] || {}).filter(pid => !H.hide[pid]) });
+    if (H.phase === 'reveal') { pub.title = s.title; pub.lyrics = s.lyrics; pub.right = players().filter(pid => rightOf(s.n, pid)); }
+  }
+  if (H.phase === 'board') pub.board = rk.slice(0, 5).map(x => ({ name: x.name, pts: x.pts, rank: x.rank }));
+  if (H.phase === 'vote') { pub.vlist = L.filter(x => H.done[x.n]).map(x => ({ n: x.n, title: x.title })); pub.nvote = players().filter(pid => (P[pid].vote || []).length).length; }
+  if (H.phase === 'voteres') { pub.vres = voteRes(); pub.vstep = H.vstep; }
+  if (H.phase === 'msg') pub.nmsg = players().filter(pid => (P[pid].msg || '').trim()).length;
+  if (H.phase === 'podium') { pub.pod = rk.filter(x => x.rank <= 3).map(x => ({ pid: x.pid, name: x.name, pts: x.pts, rank: x.rank })); pub.pstep = H.pstep; }
+  return pub;
+}
+async function publish() {
+  if (!client || conn !== 'on' || !SONGS) return;
+  client.publish(R.topic + '/state', await AT.seal(R.key, buildPub()), { qos: 1, retain: true });
+}
+
+/* ---------- điều khiển ---------- */
+function go(phase, extra) { Object.assign(H, { phase }, extra || {}); if (phase === 'song') { const s = cur(); if (s && !H.opened[s.n]) H.opened[s.n] = Date.now(); } save(); publish(); render(); }
+function next() {
+  const L = list();
+  switch (H.phase) {
+    case 'lobby': return go('song', { idx: 0 });
+    case 'song': { H.done[cur().n] = true; return go('reveal'); }
+    case 'reveal': case 'board': return H.idx + 1 < L.length ? go('song', { idx: H.idx + 1 }) : go('vote');
+    case 'vote': return go('voteres', { vstep: 0 });
+    case 'voteres': return H.vstep < 3 ? go('voteres', { vstep: H.vstep + 1 }) : go('msg');
+    case 'msg': return go('podium', { pstep: 0 });
+    case 'podium': if (H.pstep < 3) go('podium', { pstep: H.pstep + 1 }); return;
+  }
+}
+function back() {
+  switch (H.phase) {
+    case 'song': return H.idx > 0 ? go('reveal', { idx: H.idx - 1 }) : go('lobby');
+    case 'reveal': delete H.done[cur().n]; return go('song');
+    case 'board': return go('reveal');
+    case 'vote': return go('reveal', { idx: list().length - 1 });
+    case 'voteres': return H.vstep > 0 ? go('voteres', { vstep: H.vstep - 1 }) : go('vote');
+    case 'msg': return go('voteres', { vstep: 3 });
+    case 'podium': return H.pstep > 0 ? go('podium', { pstep: H.pstep - 1 }) : go('msg');
+  }
+}
+function skipSong() { const s = cur(); H.skip[s.n] = true; delete H.opened[s.n]; delete H.answers[s.n]; if (H.idx >= list().length) return go('vote'); go('song'); }
+
+/* ---------- vẽ ---------- */
+const E = AT.esc;
+function paintStatus() {
+  const el = $('#st'); el.className = 'status ' + (conn === 'on' ? 'on' : conn === 'off' ? 'off' : '');
+  el.lastChild.textContent = conn === 'on' ? 'đã nối' : conn === 'off' ? 'mất kết nối, đang thử lại' : 'đang nối';
+}
+function playerUrl() { const u = new URL('./', location.href); u.hash = H.secret + '.' + H.broker; const b = new URLSearchParams(location.search).get('broker'); if (b) u.search = '?broker=' + encodeURIComponent(b); return u.href; }
+function qrSVG(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+function heartSVG() {
+  let d = ''; for (let i = 0; i <= 200; i++) { const t = i / 200 * 2 * Math.PI; const x = 16 * Math.sin(t) ** 3, y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)); d += (i ? 'L' : 'M') + x.toFixed(2) + ',' + y.toFixed(2); }
+  return '<svg class="heart" viewBox="-18 -14 36 32" fill="none" stroke="currentColor" stroke-width=".18" stroke-linecap="round"><path d="' + d + 'Z"/><path d="M0,-5 L0,12 M-12,1 Q-5,3 0,2 Q5,1 12,-2" opacity=".55"/></svg>';
+}
+function render() { if (SONGS) renderPub(buildPub(), true); }
+function renderPub(p, host) {
+  const NM = pid => (p.names && p.names[pid]) || '…';
+  $('#np').textContent = p.np + ' người đang chơi';
+  $('#dots').innerHTML = (p.dots || []).map((d, i) => '<i class="' + (d ? 'd' : '') + (i === p.i && (p.ph === 'song' || p.ph === 'reveal') ? ' c' : '') + '"></i>').join('');
+  let html = '', ctl = [];
+  const B = (id, label, solid) => ctl.push('<button id="' + id + '"' + (solid ? ' class="solid"' : '') + '>' + label + '</button>');
+  const last = p.i + 1 >= p.total;
+  switch (p.ph) {
+    case 'lobby': {
+      const names = Object.keys(p.names || {}).map(pid => '<span>' + E(NM(pid)) + '</span>').join('');
+      html = '<div class="lobby fade"><div class="qr">' + qrSVG(playerUrl()) + '</div><div class="txt"><p class="lbl">đoán tên bài · anbum đầu tay</p><h1 class="big">quét mã,<br>nhập tên mình nha</h1><p class="url">' + E(playerUrl()) + '</p><div class="chips" style="justify-content:flex-start">' + (names || '<span class="soft" style="border:0">chưa có ai vào…</span>') + '</div></div></div>';
+      B('bt-next', 'bắt đầu bài ' + p.first + ' →', true); B('bt-set', 'cài đặt'); B('bt-view', 'link dự phòng'); break;
+    }
+    case 'song': {
+      html = '<div class="sc fade"><span class="num" style="font-size:22px">' + String(p.n).padStart(2, '0') + '</span><p class="lbl">' + E(AT.CHAMBERS[p.ch]) + '</p><div class="mask" style="--ms:clamp(34px,5.6vw,84px)">' + AT.maskHTML(p.mask) + '</div><p class="mid soft">' + p.got.length + ' / ' + p.np + ' người đã đoán</p></div>';
+      B('bt-back', '←'); B('bt-next', 'khoá và hiện đáp án', true); B('bt-skip', 'bỏ qua bài này'); break;
+    }
+    case 'reveal': {
+      html = '<div class="sc fade"><span class="num" style="font-size:20px">' + String(p.n).padStart(2, '0') + '</span><h1 class="big">' + E(p.title) + '</h1><p class="mid soft">' + (p.right.length ? p.right.length + ' người đoán đúng' : 'chưa ai đoán ra') + '</p><div class="chips">' + p.right.map(pid => '<span>' + E(NM(pid)) + '</span>').join('') + '</div><div class="lyrwrap lyr" id="lyr">' + AT.lyricsHTML(p.lyrics) + '</div></div>';
+      B('bt-back', '←'); B('bt-fix', 'chấm lại'); B('bt-board', 'bảng điểm'); B('bt-next', last ? 'tới phần bình chọn →' : 'bài tiếp →', true); break;
+    }
+    case 'board': {
+      html = '<div class="sc fade"><p class="lbl">sau ' + p.ndone + ' bài</p><h1 class="big" style="font-size:clamp(34px,4.4vw,64px)">đang dẫn đầu</h1><div class="board">' + p.board.map(x => '<div><b>' + x.rank + '</b><span>' + E(x.name) + '</span><b>' + x.pts + '</b></div>').join('') + '</div></div>';
+      B('bt-back', '←'); B('bt-next', last ? 'tới phần bình chọn →' : 'bài tiếp →', true); break;
+    }
+    case 'vote': {
+      html = '<div class="sc fade">' + heartSVG() + '<h1 class="big">chọn 3 bài<br>bạn thương nhất</h1><p class="mid soft">bấm trên điện thoại theo thứ tự 1, 2, 3 · ' + p.nvote + ' / ' + p.np + ' người đã chọn</p></div>';
+      B('bt-back', '←'); B('bt-next', 'xem kết quả', true); break;
+    }
+    case 'voteres': {
+      const v = p.vres, show = i => (3 - i) <= p.vstep;
+      html = '<div class="sc fade"><p class="lbl">ba bài được thương nhất</p><div class="board">' + [0, 1, 2].map(i => v[i] ? '<div style="' + (show(i) ? '' : 'visibility:hidden') + '"><b>' + (i + 1) + '</b><span>' + E(v[i].title) + '</span><b>' + v[i].p + ' điểm</b></div>' : '').join('') + '</div>' + (v.length ? '' : '<p class="mid soft">chưa có ai bình chọn</p>') + '</div>';
+      B('bt-back', '←'); B('bt-next', p.vstep < 3 ? 'hiện tiếp' : 'tới một dòng gửi An →', true); break;
+    }
+    case 'msg': {
+      html = '<div class="sc fade"><p class="lbl">sau khi nghe hết</p><h1 class="big">một dòng gửi An</h1><p class="mid soft">viết trên điện thoại nha, chỉ mình An đọc · ' + p.nmsg + ' dòng đã gửi</p></div>';
+      B('bt-back', '←'); B('bt-mail', 'đọc hộp thư'); B('bt-next', 'tới podium →', true); break;
+    }
+    case 'podium': {
+      const by = r => p.pod.filter(x => x.rank === r);
+      const col = (r, h) => { const xs = by(r), on = p.pstep >= 4 - r; return '<div><div class="nm' + (on ? '' : ' hid') + '">' + E(xs.map(x => x.name).join(', ') || '·') + '</div><div class="pt' + (on ? '' : ' hid') + '">' + (xs[0] ? xs[0].pts + ' bài' : '') + '</div><div class="bar" style="height:' + h + '%">' + r + '</div></div>'; };
+      html = '<div class="sc fade"><p class="lbl">ai đoán giỏi nhất</p><div class="pod">' + col(2, 62) + col(1, 86) + col(3, 44) + '</div></div>';
+      B('bt-back', '←'); if (p.pstep < 3) B('bt-next', 'hiện hạng ' + (3 - p.pstep), true); B('bt-mail', 'hộp thư'); break;
+    }
+  }
+  const m = $('#main');
+  if (m.dataset.k !== p.ph + p.i + JSON.stringify([p.right, p.vstep, p.pstep, p.board])) { m.innerHTML = html; m.dataset.k = p.ph + p.i + JSON.stringify([p.right, p.vstep, p.pstep, p.board]); }
+  else { // chỉ cập nhật phần đếm, giữ chỗ cuộn lời
+    const tmp = document.createElement('div'); tmp.innerHTML = html;
+    const a = m.querySelector('.chips,.mid.soft'), nb = tmp.querySelectorAll('.mid.soft'), ob = m.querySelectorAll('.mid.soft');
+    ob.forEach((el, i) => nb[i] && (el.textContent = nb[i].textContent));
+    if (p.ph === 'lobby') { const oc = m.querySelector('.chips'), nc = tmp.querySelector('.chips'); if (oc && nc) oc.innerHTML = nc.innerHTML; }
+  }
+  $('#ctl').innerHTML = host ? ctl.join('') + '<button id="bt-hide" title="ẩn nút (phím H)">ẩn</button>' : '';
+  paintStatus();
+}
+
+/* ---------- các bảng phụ ---------- */
+function overlay(html) { const o = $('#over'); o.innerHTML = '<div class="panel">' + html + '<div class="row"><button id="ov-close" class="solid">đóng</button></div></div>'; o.classList.remove('hide'); }
+function fixPanel() {
+  const s = cur(), A = H.answers[s.n] || {};
+  const rows = players().map(pid => { const a = A[pid], r = rightOf(s.n, pid); return '<div class="ans"><span>' + E(nameOf(pid)) + '</span><span class="soft">' + (a ? E(a.a) : '<em>không đoán</em>') + '</span><button data-fix="' + E(pid) + '">' + (r ? 'đúng ✓' : 'sai') + '</button></div>'; }).join('');
+  overlay('<h2>chấm lại bài ' + s.n + ' · ' + E(s.title) + '</h2><small class="hint">bấm vào nút để đổi đúng hoặc sai. máy đã tự chấm gần đúng (bỏ dấu, hoa thường, sai một hai chữ).</small>' + (rows || '<p>chưa có ai</p>'));
+}
+function mailPanel() {
+  const ms = players().filter(pid => (P[pid].msg || '').trim()).map(pid => ({ who: nameOf(pid), msg: P[pid].msg }));
+  overlay('<h2>hộp thư · một dòng gửi An</h2><small class="hint">đang chiếu thì đừng mở nha. lưu lại để đọc sau.</small><div class="row"><button id="mail-dl">tải về (.txt)</button><button id="mail-copy">chép</button></div>' + (ms.map(x => '<div class="msg"><div class="lbl">' + E(x.who) + '</div><div>' + E(x.msg).replace(/\n/g, '<br>') + '</div></div>').join('') || '<p>chưa có dòng nào</p>'));
+}
+function mailText() { return players().filter(pid => (P[pid].msg || '').trim()).map(pid => nameOf(pid) + ':\n' + P[pid].msg).join('\n\n---\n\n'); }
+function viewPanel() {
+  overlay('<h2>link dự phòng</h2><p>nếu máy chiếu không mở được: khách vẫn thấy đủ bản che chữ, đáp án, lời và podium ngay trên điện thoại, bạn cứ điều khiển từ máy này như bình thường.</p><p>muốn chiếu lên một máy khác (TV có trình duyệt, laptop khác, iPad) thì mở link dưới đây trên máy đó. máy đó chỉ xem, không cần mật khẩu, mọi nút bấm vẫn ở máy bạn.</p><div class="row" style="align-items:flex-start;gap:24px"><div class="qr" style="width:220px">' + qrSVG(viewUrl()) + '</div><p class="url" style="flex:1">' + E(viewUrl()) + '</p></div><div class="row"><button id="view-copy">chép link</button></div>');
+}
+function setupPanel() {
+  const rows = SONGS.map(s => '<div class="songrow"><span class="num" style="font-size:12px">' + s.n + '</span><span>' + E(s.title) + (s.ready ? '' : ' <small class="hint">(chưa xong)</small>') + '</span><input data-mask="' + s.n + '" value="' + E(maskOf(s)) + '" aria-label="che chữ bài ' + s.n + '"><label class="row"><input type="checkbox" data-play="' + s.n + '" style="width:auto"' + (H.skip[s.n] ? '' : ' checked') + '> chơi</label></div>').join('');
+  overlay('<h2>cài đặt</h2>' +
+    '<div class="row"><span class="lbl">máy chủ đồng bộ</span>' + AT.BROKERS.map((b, i) => '<label class="row"><input type="radio" name="bk" value="' + i + '" style="width:auto"' + (H.broker === i ? ' checked' : '') + '> ' + b.name + '</label>').join('') + '<small class="hint">nếu không nối được thì đổi sang máy còn lại</small></div>' +
+    '<h2 style="margin-top:12px">bài hát</h2><small class="hint">dấu _ là một chữ cái bị che. bỏ dấu chọn "chơi" để bỏ bài khỏi game.</small>' + rows +
+    '<h2 style="margin-top:12px">khách</h2><div class="chips" style="justify-content:flex-start">' + Object.keys(P).map(pid => '<span data-hide="' + E(pid) + '" class="' + (H.hide[pid] ? 'x' : '') + '" style="cursor:pointer">' + E(nameOf(pid)) + '</span>').join('') + '</div><small class="hint">bấm vào tên để ẩn hoặc hiện lại (tên trùng, vào nhầm)</small>' +
+    '<h2 style="margin-top:12px">ván mới</h2><div class="row"><button id="bt-new">xoá hết, tạo phòng mới</button><small class="hint">mã QR sẽ đổi, mọi điểm số bị xoá</small></div>');
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-hide]'); if (!t) return;
+  const id = t.id;
+  if (id === 'bt-next') next(); else if (id === 'bt-back') back(); else if (id === 'bt-skip') skipSong();
+  else if (id === 'bt-board') go('board'); else if (id === 'bt-fix') fixPanel(); else if (id === 'bt-mail') mailPanel(); else if (id === 'bt-set') setupPanel(); else if (id === 'bt-view') viewPanel();
+  else if (id === 'bt-hide') document.body.classList.toggle('noctl');
+  else if (id === 'ov-close') { $('#over').classList.add('hide'); render(); }
+  else if (id === 'mail-dl') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([mailText()], { type: 'text/plain;charset=utf-8' })); a.download = 'mot-dong-gui-an.txt'; a.click(); }
+  else if (id === 'view-copy') navigator.clipboard.writeText(viewUrl()).then(() => t.textContent = 'đã chép', () => t.textContent = 'không chép được');
+  else if (id === 'mail-copy') navigator.clipboard.writeText(mailText()).then(() => t.textContent = 'đã chép', () => t.textContent = 'không chép được');
+  else if (id === 'bt-new') { if (t.dataset.sure) { H = fresh(); P = {}; save(); $('#over').classList.add('hide'); connectRoom(); render(); } else { t.dataset.sure = 1; t.textContent = 'bấm lần nữa để xoá thật'; } }
+  else if (t.dataset.fix) { const s = cur(), pid = t.dataset.fix; H.over[s.n] = H.over[s.n] || {}; H.over[s.n][pid] = !rightOf(s.n, pid); save(); publish(); fixPanel(); }
+  else if (t.dataset.hide) { const pid = t.dataset.hide; if (H.hide[pid]) delete H.hide[pid]; else H.hide[pid] = true; save(); publish(); setupPanel(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.mask) { H.masks[t.dataset.mask] = t.value.trim().toLowerCase(); save(); publish(); }
+  if (t.dataset.play) { if (t.checked) delete H.skip[t.dataset.play]; else H.skip[t.dataset.play] = true; save(); publish(); }
+  if (t.name === 'bk') { H.broker = +t.value; save(); connectRoom(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea') || !SONGS || VIEW) return;
+  if (!$('#over').classList.contains('hide')) { if (e.key === 'Escape') { $('#over').classList.add('hide'); render(); } return; }
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); back(); }
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('noctl');
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && $('#lyr')) $('#lyr').scrollBy({ left: e.key === 'ArrowDown' ? 400 : -400, behavior: 'smooth' });
+});
+
+/* ---------- mở khoá ---------- */
+async function unlock(pass) {
+  SONGS = await AT.unlockSongs(pass, window.AT_DATA);
+  try { sessionStorage.setItem(KS, pass); localStorage.setItem(KS, pass); } catch (e) {}
+  if (!H) { H = fresh(); save(); }
+  await connectRoom(); render();
+}
+function lockScreen(err) {
+  $('#main').innerHTML = '<form class="lock" id="lockf"><p class="lbl">màn hình của An</p><h1 class="mid">nhập mật khẩu để mở lời bài hát</h1><input id="pw" type="password" autocomplete="current-password" aria-label="mật khẩu"><button class="solid">mở</button>' + (err ? '<small class="hint">mật khẩu chưa đúng</small>' : '') + '</form>';
+  $('#lockf').addEventListener('submit', e => { e.preventDefault(); unlock($('#pw').value.trim()).catch(() => lockScreen(true)); });
+  $('#pw').focus();
+}
+/* ---------- màn hình phụ (chỉ xem, không cần mật khẩu) ---------- */
+function viewUrl() { const u = new URL('host.html', location.href); u.hash = 'v.' + H.secret + '.' + H.broker; const b = new URLSearchParams(location.search).get('broker'); if (b) u.search = '?broker=' + encodeURIComponent(b); return u.href; }
+async function viewMode(sec, bk) {
+  H = { secret: sec, broker: bk }; VIEW = true;
+  R = await AT.room(sec);
+  client = AT.connect(AT.brokerUrl(bk), st => { conn = st; paintStatus(); if (st === 'on') client.subscribe(R.topic + '/state', { qos: 1 }); });
+  client.on('message', async (t, buf) => { try { const p = await AT.unseal(R.key, buf); if (p && p.v === 1 && (!LAST || p.t >= LAST.t)) { LAST = p; renderPub(p, false); } } catch (e) {} });
+  $('#main').innerHTML = '<div class="sc"><p class="mid soft">đang chờ màn hình của An…</p></div>';
+}
+let VIEW = false, LAST = null;
+const vm = location.hash.match(/^#v\.([a-z0-9]+)\.(\d)$/);
+if (vm) viewMode(vm[1], +vm[2]);
+else { let saved = null; try { saved = localStorage.getItem(KS); } catch (e) {}
+  if (saved) unlock(saved).catch(() => lockScreen()); else lockScreen(); }
+}
+</script>
+</body>
+</html>
